@@ -4,12 +4,10 @@ import java.util.Objects;
 
 /**
  * Клас, що описує одяг з атрибутами: назва, розмір, колір, ціна та сезон.
+ * Є базовим класом для Pants та Shirts.
  * Містить перевірки коректності вхідних даних у конструкторах та сетерах.
  */
 public class Clothes {
-    /** Кількість створених об'єктів класу. */
-    private static int count = 0;
-
     private String name;
     private String size;
     private String color;
@@ -45,7 +43,6 @@ public class Clothes {
         setColor(color);
         setPrice(price);
         setSeason(season);
-        count++;
     }
 
     /**
@@ -70,15 +67,6 @@ public class Clothes {
             throw new IllegalArgumentException("Object to copy cannot be null.");
         }
         return other;
-    }
-
-    /**
-     * Повертає кількість створених об'єктів класу Clothes.
-     *
-     * @return кількість об'єктів
-     */
-    public static int getCount() {
-        return count;
     }
 
     /**
@@ -190,7 +178,8 @@ public class Clothes {
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
-        if (!(obj instanceof Clothes clothes)) return false;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Clothes clothes = (Clothes) obj;
         return Double.compare(price, clothes.price) == 0
                 && Objects.equals(name, clothes.name)
                 && Objects.equals(size, clothes.size)
