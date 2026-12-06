@@ -8,8 +8,14 @@ import java.util.Scanner;
  * Головний клас програми з консольним меню для управління колекцією об'єктів
  * ієрархії Clothes (Clothes, Pants, Shirts, Jeans, TShirt).
  * Усі об'єкти зберігаються в одному списку з базовим типом Clothes.
+ * Під час запуску користувач обирає джерело даних (TXT або JSON),
+ * під час завершення дані записуються в обидва файли.
  */
 public class Main {
+    /** Ім'я текстового файлу. */
+    private static final String TXT_FILE = "input.txt";
+    /** Ім'я JSON-файлу. */
+    private static final String JSON_FILE = "input.json";
 
     /**
      * Точка входу в програму.
@@ -17,12 +23,12 @@ public class Main {
      * @param args аргументи командного рядка (не використовуються)
      */
     public static void main(String[] args) {
-        System.out.println("=== Практична робота №8 ===");
-        System.out.println("Розширення ієрархії класів, поліморфізм, ArrayList");
+        System.out.println("=== Практична робота №9 ===");
+        System.out.println("Ієрархія успадкування, робота з файлами (TXT, JSON)");
         System.out.println("Предметна область: Одяг");
 
         Scanner scanner = new Scanner(System.in);
-        List<Clothes> clothesList = new ArrayList<>();
+        List<Clothes> clothesList = loadData(scanner);
         int choice = 0;
 
         do {
@@ -49,6 +55,8 @@ public class Main {
                     printAllClothes(clothesList);
                     break;
                 case 3:
+                    FileManager.save(clothesList, TXT_FILE);
+                    JsonManager.save(clothesList, JSON_FILE);
                     System.out.println("Завершення роботи програми...");
                     break;
                 default:
@@ -57,6 +65,52 @@ public class Main {
         } while (choice != 3);
 
         scanner.close();
+    }
+
+    /**
+     * Дозволяє обрати джерело даних і зчитує список об'єктів з нього.
+     *
+     * @param scanner сканер для зчитування вводу
+     * @return список об'єктів (порожній, якщо обрано старт без даних або файл недоступний)
+     */
+    private static List<Clothes> loadData(Scanner scanner) {
+        int source = readSource(scanner);
+        switch (source) {
+            case 1:
+                return FileManager.load(TXT_FILE);
+            case 2:
+                return JsonManager.load(JSON_FILE);
+            default:
+                System.out.println("Старт з порожнім списком.");
+                return new ArrayList<>();
+        }
+    }
+
+    /**
+     * Зчитує вибір джерела даних, поки не буде введено коректне значення.
+     *
+     * @param scanner сканер для зчитування вводу
+     * @return 1 - TXT, 2 - JSON, 0 - порожній список
+     */
+    private static int readSource(Scanner scanner) {
+        while (true) {
+            System.out.println("\n--- Звідки зчитати дані? ---");
+            System.out.println("1 - Текстовий файл (" + TXT_FILE + ")");
+            System.out.println("2 - JSON-файл (" + JSON_FILE + ")");
+            System.out.println("0 - Почати з порожнього списку");
+            System.out.print("Ваш вибір: ");
+            if (!scanner.hasNextInt()) {
+                System.out.println("Помилка: введіть ціле число від 0 до 2.");
+                scanner.next();
+                continue;
+            }
+            int n = scanner.nextInt();
+            scanner.nextLine();
+            if (n >= 0 && n <= 2) {
+                return n;
+            }
+            System.out.println("Помилка: такого пункту не існує.");
+        }
     }
 
     /**
