@@ -5,8 +5,9 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Головний клас програми з консольним меню для управління колекцією об'єктів Clothes,
- * Pants та Shirts. Усі об'єкти зберігаються в одному списку з базовим типом Clothes.
+ * Головний клас програми з консольним меню для управління колекцією об'єктів
+ * ієрархії Clothes (Clothes, Pants, Shirts, Jeans, TShirt).
+ * Усі об'єкти зберігаються в одному списку з базовим типом Clothes.
  */
 public class Main {
 
@@ -16,8 +17,8 @@ public class Main {
      * @param args аргументи командного рядка (не використовуються)
      */
     public static void main(String[] args) {
-        System.out.println("=== Практична робота №7 ===");
-        System.out.println("Наслідування, поліморфізм, ArrayList");
+        System.out.println("=== Практична робота №8 ===");
+        System.out.println("Розширення ієрархії класів, поліморфізм, ArrayList");
         System.out.println("Предметна область: Одяг");
 
         Scanner scanner = new Scanner(System.in);
@@ -26,15 +27,13 @@ public class Main {
 
         do {
             System.out.println("\n--- CONSOLE MENU ---");
-            System.out.println("1. Створити одяг (Clothes)");
-            System.out.println("2. Створити штани (Pants)");
-            System.out.println("3. Створити сорочку (Shirts)");
-            System.out.println("4. Вивести інформацію про всі об’єкти");
-            System.out.println("5. Завершити роботу");
-            System.out.print("Оберіть пункт меню (1-5): ");
+            System.out.println("1. Створити новий об’єкт");
+            System.out.println("2. Вивести інформацію про всі об’єкти");
+            System.out.println("3. Завершити роботу програми");
+            System.out.print("Оберіть пункт меню (1-3): ");
 
             if (!scanner.hasNextInt()) {
-                System.out.println("Помилка: введіть ціле число від 1 до 5.");
+                System.out.println("Помилка: введіть ціле число від 1 до 3.");
                 scanner.next();
                 continue;
             }
@@ -44,36 +43,35 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    createClothesItem(scanner, clothesList);
+                    createItem(scanner, clothesList);
                     break;
                 case 2:
-                    createPantsItem(scanner, clothesList);
-                    break;
-                case 3:
-                    createShirtsItem(scanner, clothesList);
-                    break;
-                case 4:
                     printAllClothes(clothesList);
                     break;
-                case 5:
+                case 3:
                     System.out.println("Завершення роботи програми...");
                     break;
                 default:
                     System.out.println("Помилка: такого пункту меню не існує. Спробуйте ще раз.");
             }
-        } while (choice != 5);
+        } while (choice != 3);
 
         scanner.close();
     }
 
     /**
-     * Метод для створення та додавання нового об'єкта Clothes з обробкою винятків.
+     * Дозволяє обрати тип об'єкта, ввести дані, створити об'єкт і додати його до списку.
+     * Введення 0 на виборі типу повертає до головного меню без створення об'єкта.
      *
      * @param scanner     сканер для зчитування вводу
      * @param clothesList список, до якого додається новий об'єкт
      */
-    private static void createClothesItem(Scanner scanner, List<Clothes> clothesList) {
-        System.out.println("\n--- Створення нового одягу ---");
+    private static void createItem(Scanner scanner, List<Clothes> clothesList) {
+        int type = readType(scanner);
+        if (type == 0) {
+            System.out.println("Повернення до головного меню.");
+            return;
+        }
 
         try {
             System.out.print("Введіть назву (Name): ");
@@ -85,18 +83,42 @@ public class Main {
             System.out.print("Введіть колір (Color): ");
             String color = scanner.nextLine();
 
-            System.out.print("Введіть ціну (Price): ");
-            if (!scanner.hasNextDouble()) {
-                System.out.println("Помилка: ціна повинна бути числом.");
-                scanner.next();
-                return;
-            }
-            double price = scanner.nextDouble();
-            scanner.nextLine();
+            double price = readDouble(scanner, "Введіть ціну (Price): ");
 
             Season season = readSeason(scanner);
 
-            Clothes item = new Clothes(name, size, color, price, season);
+            Clothes item;
+            switch (type) {
+                case 1:
+                    item = new Clothes(name, size, color, price, season);
+                    break;
+                case 2: {
+                    double length = readDouble(scanner, "Введіть довжину в см (Length): ");
+                    item = new Pants(name, size, color, price, season, length);
+                    break;
+                }
+                case 3: {
+                    System.out.print("Введіть тип коміра (Collar): ");
+                    String collar = scanner.nextLine();
+                    item = new Shirts(name, size, color, price, season, collar);
+                    break;
+                }
+                case 4: {
+                    double length = readDouble(scanner, "Введіть довжину в см (Length): ");
+                    System.out.print("Введіть крій (Fit): ");
+                    String fit = scanner.nextLine();
+                    item = new Jeans(name, size, color, price, season, length, fit);
+                    break;
+                }
+                default: {
+                    System.out.print("Введіть тип коміра (Collar): ");
+                    String collar = scanner.nextLine();
+                    System.out.print("Введіть текст принта (Print): ");
+                    String printText = scanner.nextLine();
+                    item = new TShirt(name, size, color, price, season, collar, printText);
+                }
+            }
+
             clothesList.add(item);
             System.out.println("Успішно створено та додано: " + item);
 
@@ -106,92 +128,52 @@ public class Main {
     }
 
     /**
-     * Метод для створення та додавання нового об'єкта Pants з обробкою винятків.
+     * Зчитує тип об'єкта за номером, поки не буде введено коректне значення.
      *
-     * @param scanner     сканер для зчитування вводу
-     * @param clothesList список, до якого додається новий об'єкт
+     * @param scanner сканер для зчитування вводу
+     * @return номер типу (1-5) або 0 для повернення до меню
      */
-    private static void createPantsItem(Scanner scanner, List<Clothes> clothesList) {
-        System.out.println("\n--- Створення нових штанів ---");
-
-        try {
-            System.out.print("Введіть назву (Name): ");
-            String name = scanner.nextLine();
-
-            System.out.print("Введіть розмір (Size): ");
-            String size = scanner.nextLine();
-
-            System.out.print("Введіть колір (Color): ");
-            String color = scanner.nextLine();
-
-            System.out.print("Введіть ціну (Price): ");
-            if (!scanner.hasNextDouble()) {
-                System.out.println("Помилка: ціна повинна бути числом.");
+    private static int readType(Scanner scanner) {
+        while (true) {
+            System.out.println("\n--- Оберіть тип об'єкта ---");
+            System.out.println("1 - Clothes (одяг)");
+            System.out.println("2 - Pants (штани)");
+            System.out.println("3 - Shirts (сорочка)");
+            System.out.println("4 - Jeans (джинси)");
+            System.out.println("5 - TShirt (футболка)");
+            System.out.println("0 - Повернутися до головного меню");
+            System.out.print("Ваш вибір: ");
+            if (!scanner.hasNextInt()) {
+                System.out.println("Помилка: введіть ціле число від 0 до 5.");
                 scanner.next();
-                return;
+                continue;
             }
-            double price = scanner.nextDouble();
+            int n = scanner.nextInt();
             scanner.nextLine();
-
-            Season season = readSeason(scanner);
-
-            System.out.print("Введіть довжину в см (Length): ");
-            if (!scanner.hasNextDouble()) {
-                System.out.println("Помилка: довжина повинна бути числом.");
-                scanner.next();
-                return;
+            if (n >= 0 && n <= 5) {
+                return n;
             }
-            double length = scanner.nextDouble();
-            scanner.nextLine();
-
-            Pants item = new Pants(name, size, color, price, season, length);
-            clothesList.add(item);
-            System.out.println("Успішно створено та додано: " + item);
-
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка валідації даних: " + e.getMessage());
+            System.out.println("Помилка: такого типу не існує.");
         }
     }
 
     /**
-     * Метод для створення та додавання нового об'єкта Shirts з обробкою винятків.
+     * Зчитує дійсне число з клавіатури, поки не буде введено коректне значення.
      *
-     * @param scanner     сканер для зчитування вводу
-     * @param clothesList список, до якого додається новий об'єкт
+     * @param scanner сканер для зчитування вводу
+     * @param prompt  підказка для користувача
+     * @return введене число
      */
-    private static void createShirtsItem(Scanner scanner, List<Clothes> clothesList) {
-        System.out.println("\n--- Створення нової сорочки ---");
-
-        try {
-            System.out.print("Введіть назву (Name): ");
-            String name = scanner.nextLine();
-
-            System.out.print("Введіть розмір (Size): ");
-            String size = scanner.nextLine();
-
-            System.out.print("Введіть колір (Color): ");
-            String color = scanner.nextLine();
-
-            System.out.print("Введіть ціну (Price): ");
-            if (!scanner.hasNextDouble()) {
-                System.out.println("Помилка: ціна повинна бути числом.");
-                scanner.next();
-                return;
+    private static double readDouble(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            if (scanner.hasNextDouble()) {
+                double value = scanner.nextDouble();
+                scanner.nextLine();
+                return value;
             }
-            double price = scanner.nextDouble();
-            scanner.nextLine();
-
-            Season season = readSeason(scanner);
-
-            System.out.print("Введіть тип коміра (Collar): ");
-            String collar = scanner.nextLine();
-
-            Shirts item = new Shirts(name, size, color, price, season, collar);
-            clothesList.add(item);
-            System.out.println("Успішно створено та додано: " + item);
-
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка валідації даних: " + e.getMessage());
+            System.out.println("Помилка: введіть число.");
+            scanner.next();
         }
     }
 
