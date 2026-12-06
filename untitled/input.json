@@ -1,0 +1,56 @@
+[
+  {
+    "type": "Clothes",
+    "name": "Куртка",
+    "size": "L",
+    "color": "чорний",
+    "price": 1500.0,
+    "season": "WINTER"
+  },
+  {
+    "type": "Pants",
+    "name": "Штани",
+    "size": "M",
+    "color": "сірий",
+    "price": 800.0,
+    "season": "AUTUMN",
+    "length": 105.0
+  },
+  {
+    "type": "Shirts",
+    "name": "Сорочка",
+    "size": "S",
+    "color": "білий",
+    "price": 600.0,
+    "season": "ALL_SEASON",
+    "collar": "класичний"
+  },
+  {
+    "type": "Jeans",
+    "name": "Джинси",
+    "size": "32",
+    "color": "синій",
+    "price": 1200.0,
+    "season": "ALL_SEASON",
+    "length": 110.0,
+    "fit": "slim"
+  },
+  {
+    "type": "TShirt",
+    "name": "Футболка",
+    "size": "M",
+    "color": "чорний",
+    "price": 400.0,
+    "season": "SUMMER",
+    "collar": "круглий",
+    "printText": "Hotline Miami"
+  },
+  {
+    "type": "Clothes",
+    "name": "new clothes",
+    "size": "M",
+    "color": "Black",
+    "price": 200.0,
+    "season": "SUMMER"
+  }
+]
