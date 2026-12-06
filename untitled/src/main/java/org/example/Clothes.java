@@ -3,29 +3,82 @@ package org.example;
 import java.util.Objects;
 
 /**
- * Клас, що описує одяг з атрибутами: назва, розмір, колір та ціна.
- * Містить перевірки коректності вхідних даних у конструкторі та сетерах.
+ * Клас, що описує одяг з атрибутами: назва, розмір, колір, ціна та сезон.
+ * Містить перевірки коректності вхідних даних у конструкторах та сетерах.
  */
 public class Clothes {
+    /** Кількість створених об'єктів класу. */
+    private static int count = 0;
+
     private String name;
     private String size;
     private String color;
     private double price;
+    private Season season;
 
     /**
-     * Конструктор для створення об'єкта Clothes.
+     * Конструктор для створення об'єкта Clothes із сезоном за замовчуванням (ALL_SEASON).
      *
-     * @ назва одягу (не може бути null або пустою)
+     * @param name  назва одягу (не може бути null або пустою)
      * @param size  розмір (не може бути null або пустим)
      * @param color колір (не може бути null або пустим)
      * @param price ціна (не може бути від'ємною)
      * @throws IllegalArgumentException якщо передано некоректні дані
      */
     public Clothes(String name, String size, String color, double price) {
+        this(name, size, color, price, Season.ALL_SEASON);
+    }
+
+    /**
+     * Конструктор для створення об'єкта Clothes із вказаним сезоном.
+     *
+     * @param name   назва одягу (не може бути null або пустою)
+     * @param size   розмір (не може бути null або пустим)
+     * @param color  колір (не може бути null або пустим)
+     * @param price  ціна (не може бути від'ємною)
+     * @param season сезон (не може бути null)
+     * @throws IllegalArgumentException якщо передано некоректні дані
+     */
+    public Clothes(String name, String size, String color, double price, Season season) {
         setName(name);
         setSize(size);
         setColor(color);
         setPrice(price);
+        setSeason(season);
+        count++;
+    }
+
+    /**
+     * Конструктор копіювання.
+     *
+     * @param other об'єкт, який копіюється (не може бути null)
+     * @throws IllegalArgumentException якщо other дорівнює null
+     */
+    public Clothes(Clothes other) {
+        this(checkNotNull(other).name, other.size, other.color, other.price, other.season);
+    }
+
+    /**
+     * Перевіряє, що об'єкт для копіювання не null.
+     *
+     * @param other об'єкт для перевірки
+     * @return той самий об'єкт
+     * @throws IllegalArgumentException якщо other дорівнює null
+     */
+    private static Clothes checkNotNull(Clothes other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Object to copy cannot be null.");
+        }
+        return other;
+    }
+
+    /**
+     * Повертає кількість створених об'єктів класу Clothes.
+     *
+     * @return кількість об'єктів
+     */
+    public static int getCount() {
+        return count;
     }
 
     /**
@@ -104,6 +157,25 @@ public class Clothes {
         this.price = price;
     }
 
+    /**
+     * Повертає сезон одягу.
+     * @return сезон
+     */
+    public Season getSeason() {
+        return season;
+    }
+
+    /**
+     * Встановлює сезон одягу з перевіркою.
+     * @param season сезон
+     */
+    public void setSeason(Season season) {
+        if (season == null) {
+            throw new IllegalArgumentException("Season cannot be null.");
+        }
+        this.season = season;
+    }
+
     @Override
     public String toString() {
         return "Clothes{" +
@@ -111,6 +183,7 @@ public class Clothes {
                 ", size='" + size + '\'' +
                 ", color='" + color + '\'' +
                 ", price=" + price +
+                ", season=" + season.getDisplayName() +
                 '}';
     }
 
@@ -121,11 +194,12 @@ public class Clothes {
         return Double.compare(price, clothes.price) == 0
                 && Objects.equals(name, clothes.name)
                 && Objects.equals(size, clothes.size)
-                && Objects.equals(color, clothes.color);
+                && Objects.equals(color, clothes.color)
+                && season == clothes.season;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, size, color, price);
+        return Objects.hash(name, size, color, price, season);
     }
 }
