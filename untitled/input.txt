@@ -1,6 +1,6 @@
-Clothes;Куртка;L;чорний;1500.0;WINTER
-Pants;Штани;M;сірий;800.0;AUTUMN;105.0
-Shirts;Сорочка;S;білий;600.0;ALL_SEASON;класичний
-Jeans;Джинси;32;синій;1200.0;ALL_SEASON;110.0;slim
-TShirt;Футболка;M;чорний;400.0;SUMMER;круглий;Hotline Miami
-Clothes;new clothes;M;Black;200.0;SUMMER
+Clothes;Куртка;L;чорний;1500.0;WINTER;3
+Pants;Штани;M;сірий;800.0;AUTUMN;105.0;5
+Shirts;Сорочка;S;білий;600.0;ALL_SEASON;класичний;2
+Jeans;Джинси;32;синій;1200.0;ALL_SEASON;110.0;slim;4
+TShirt;Футболка;M;чорний;400.0;SUMMER;круглий;Hotline Miami;6
+Pants;Штани;M;сірий;800.0;AUTUMN;105.0;2
