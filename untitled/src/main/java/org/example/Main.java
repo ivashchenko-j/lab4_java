@@ -1,22 +1,16 @@
 package org.example;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
 /**
- * Головний клас програми з консольним меню для управління колекцією об'єктів
- * ієрархії Clothes (Clothes, Pants, Shirts, Jeans, TShirt).
- * Усі об'єкти зберігаються в одному списку з базовим типом Clothes.
- * Під час запуску користувач обирає джерело даних (TXT або JSON),
- * під час завершення дані записуються в обидва файли.
- * Підтримує пошук об'єктів за різними критеріями без зміни колекції.
+ * Головний клас програми з консольним меню для роботи з магазином одягу.
+ * Товари (Clothes, Pants, Shirts, Jeans, TShirt) зберігаються в об'єкті Store.
+ * Під час запуску дані зчитуються з input.txt, під час завершення записуються назад.
  */
 public class Main {
-    /** Ім'я текстового файлу. */
-    private static final String TXT_FILE = "input.txt";
-    /** Ім'я JSON-файлу. */
-    private static final String JSON_FILE = "input.json";
+    /** Ім'я файлу для зберігання даних. */
+    private static final String FILE_NAME = "input.txt";
 
     /**
      * Точка входу в програму.
@@ -24,19 +18,20 @@ public class Main {
      * @param args аргументи командного рядка (не використовуються)
      */
     public static void main(String[] args) {
-        System.out.println("=== Практична робота №10 ===");
-        System.out.println("Пошук у колекціях");
+        System.out.println("=== Практична робота №11 ===");
+        System.out.println("Колекції, агрегація, класи-обгортки");
         System.out.println("Предметна область: Одяг");
 
         Scanner scanner = new Scanner(System.in);
-        List<Clothes> clothesList = loadData(scanner);
+        Store store = new Store("Магазин одягу");
+        FileManager.load(FILE_NAME, store);
         int choice = 0;
 
         do {
             System.out.println("\n--- CONSOLE MENU ---");
             System.out.println("1. Пошук об’єкта");
-            System.out.println("2. Створити новий об’єкт");
-            System.out.println("3. Вивести інформацію про всі об’єкти");
+            System.out.println("2. Додати новий товар");
+            System.out.println("3. Вивести інформацію про всі товари");
             System.out.println("4. Завершити роботу програми");
             System.out.print("Оберіть пункт меню (1-4): ");
 
@@ -51,17 +46,16 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    searchMenu(scanner, clothesList);
+                    searchMenu(scanner, store);
                     break;
                 case 2:
-                    createItem(scanner, clothesList);
+                    createItem(scanner, store);
                     break;
                 case 3:
-                    printAllClothes(clothesList);
+                    printAllItems(store);
                     break;
                 case 4:
-                    FileManager.save(clothesList, TXT_FILE);
-                    JsonManager.save(clothesList, JSON_FILE);
+                    FileManager.save(store, FILE_NAME);
                     System.out.println("Завершення роботи програми...");
                     break;
                 default:
@@ -78,10 +72,10 @@ public class Main {
      * Підменю пошуку: дозволяє обрати критерій і виконати пошук
      * або повернутися до головного меню.
      *
-     * @param scanner     сканер для зчитування вводу
-     * @param clothesList колекція, у якій виконується пошук (не змінюється)
+     * @param scanner сканер для зчитування вводу
+     * @param store   магазин, у якому виконується пошук (не змінюється)
      */
-    private static void searchMenu(Scanner scanner, List<Clothes> clothesList) {
+    private static void searchMenu(Scanner scanner, Store store) {
         int choice;
         do {
             System.out.println("\n--- ПОШУК ОБ'ЄКТА ---");
@@ -104,16 +98,16 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    runSearchByName(scanner, clothesList);
+                    runSearchByName(scanner, store);
                     break;
                 case 2:
-                    runSearchByColor(scanner, clothesList);
+                    runSearchByColor(scanner, store);
                     break;
                 case 3:
-                    runSearchBySeason(scanner, clothesList);
+                    runSearchBySeason(scanner, store);
                     break;
                 case 4:
-                    runSearchByPrice(scanner, clothesList);
+                    runSearchByPrice(scanner, store);
                     break;
                 case 0:
                     System.out.println("Повернення до головного меню.");
@@ -125,139 +119,62 @@ public class Main {
     }
 
     /**
-     * Зчитує запит від користувача, виконує пошук за назвою і виводить результат.
+     * Зчитує запит, виконує пошук за назвою і виводить результат.
      *
-     * @param scanner     сканер для зчитування вводу
-     * @param clothesList колекція для пошуку
+     * @param scanner сканер для зчитування вводу
+     * @param store   магазин
      */
-    private static void runSearchByName(Scanner scanner, List<Clothes> clothesList) {
+    private static void runSearchByName(Scanner scanner, Store store) {
         String text = readNonEmptyString(scanner, "Введіть назву або її частину: ");
-        printSearchResult(searchByName(clothesList, text));
+        printSearchResult(store, store.searchByName(text));
     }
 
     /**
-     * Зчитує запит від користувача, виконує пошук за кольором і виводить результат.
+     * Зчитує запит, виконує пошук за кольором і виводить результат.
      *
-     * @param scanner     сканер для зчитування вводу
-     * @param clothesList колекція для пошуку
+     * @param scanner сканер для зчитування вводу
+     * @param store   магазин
      */
-    private static void runSearchByColor(Scanner scanner, List<Clothes> clothesList) {
+    private static void runSearchByColor(Scanner scanner, Store store) {
         String text = readNonEmptyString(scanner, "Введіть колір: ");
-        printSearchResult(searchByColor(clothesList, text));
+        printSearchResult(store, store.searchByColor(text));
     }
 
     /**
      * Зчитує сезон, виконує пошук за сезоном і виводить результат.
      *
-     * @param scanner     сканер для зчитування вводу
-     * @param clothesList колекція для пошуку
+     * @param scanner сканер для зчитування вводу
+     * @param store   магазин
      */
-    private static void runSearchBySeason(Scanner scanner, List<Clothes> clothesList) {
+    private static void runSearchBySeason(Scanner scanner, Store store) {
         Season season = readSeason(scanner);
-        printSearchResult(searchBySeason(clothesList, season));
+        printSearchResult(store, store.searchBySeason(season));
     }
 
     /**
      * Зчитує діапазон ціни, виконує пошук за ціною і виводить результат.
      *
-     * @param scanner     сканер для зчитування вводу
-     * @param clothesList колекція для пошуку
+     * @param scanner сканер для зчитування вводу
+     * @param store   магазин
      */
-    private static void runSearchByPrice(Scanner scanner, List<Clothes> clothesList) {
+    private static void runSearchByPrice(Scanner scanner, Store store) {
         double min = readDouble(scanner, "Мінімальна ціна: ");
         double max = readDouble(scanner, "Максимальна ціна: ");
         if (min > max) {
             System.out.println("Помилка: мінімальна ціна більша за максимальну.");
             return;
         }
-        printSearchResult(searchByPrice(clothesList, min, max));
+        printSearchResult(store, store.searchByPrice(min, max));
     }
 
     /**
-     * Шукає об'єкти, назва яких містить заданий текст (без урахування регістру).
-     * Колекція не змінюється, результат повертається в новому списку.
+     * Виводить результат пошуку: знайдені товари з кількістю
+     * або повідомлення про їх відсутність.
      *
-     * @param clothesList колекція для пошуку
-     * @param text        шуканий текст
-     * @return список знайдених об'єктів (порожній, якщо збігів немає)
+     * @param store  магазин (для отримання кількості)
+     * @param result список знайдених товарів
      */
-    private static List<Clothes> searchByName(List<Clothes> clothesList, String text) {
-        List<Clothes> result = new ArrayList<>();
-        String query = text.trim().toLowerCase();
-        for (int i = 0; i < clothesList.size(); i++) {
-            Clothes item = clothesList.get(i);
-            if (item.getName().toLowerCase().contains(query)) {
-                result.add(item);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає об'єкти за кольором (без урахування регістру).
-     * Колекція не змінюється, результат повертається в новому списку.
-     *
-     * @param clothesList колекція для пошуку
-     * @param color       шуканий колір
-     * @return список знайдених об'єктів (порожній, якщо збігів немає)
-     */
-    private static List<Clothes> searchByColor(List<Clothes> clothesList, String color) {
-        List<Clothes> result = new ArrayList<>();
-        String query = color.trim();
-        for (int i = 0; i < clothesList.size(); i++) {
-            Clothes item = clothesList.get(i);
-            if (item.getColor().equalsIgnoreCase(query)) {
-                result.add(item);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає об'єкти за сезоном.
-     * Колекція не змінюється, результат повертається в новому списку.
-     *
-     * @param clothesList колекція для пошуку
-     * @param season      шуканий сезон
-     * @return список знайдених об'єктів (порожній, якщо збігів немає)
-     */
-    private static List<Clothes> searchBySeason(List<Clothes> clothesList, Season season) {
-        List<Clothes> result = new ArrayList<>();
-        for (int i = 0; i < clothesList.size(); i++) {
-            Clothes item = clothesList.get(i);
-            if (item.getSeason() == season) {
-                result.add(item);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає об'єкти, ціна яких лежить у заданому діапазоні (включно з межами).
-     * Колекція не змінюється, результат повертається в новому списку.
-     *
-     * @param clothesList колекція для пошуку
-     * @param min         мінімальна ціна
-     * @param max         максимальна ціна
-     * @return список знайдених об'єктів (порожній, якщо збігів немає)
-     */
-    private static List<Clothes> searchByPrice(List<Clothes> clothesList, double min, double max) {
-        List<Clothes> result = new ArrayList<>();
-        for (int i = 0; i < clothesList.size(); i++) {
-            Clothes item = clothesList.get(i);
-            if (item.getPrice() >= min && item.getPrice() <= max) {
-                result.add(item);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Виводить результат пошуку: знайдені об'єкти або повідомлення про їх відсутність.
-     *
-     * @param result список знайдених об'єктів
-     */
-    private static void printSearchResult(List<Clothes> result) {
+    private static void printSearchResult(Store store, List<Clothes> result) {
         System.out.println("\n--- Результат пошуку ---");
         if (result.isEmpty()) {
             System.out.println("Жоден об'єкт не відповідає умовам пошуку.");
@@ -266,7 +183,8 @@ public class Main {
         System.out.println("Знайдено об'єктів: " + result.size());
         for (int i = 0; i < result.size(); i++) {
             Clothes item = result.get(i);
-            System.out.println((i + 1) + ". [" + item.getClass().getSimpleName() + "] " + item.toString());
+            System.out.println((i + 1) + ". [" + item.getClass().getSimpleName() + "] "
+                    + item.toString() + " | кількість: " + store.getQuantity(item));
         }
     }
 
@@ -288,64 +206,17 @@ public class Main {
         }
     }
 
-    // ===================== ЗАВАНТАЖЕННЯ ДАНИХ =====================
-
-    /**
-     * Дозволяє обрати джерело даних і зчитує список об'єктів з нього.
-     *
-     * @param scanner сканер для зчитування вводу
-     * @return список об'єктів (порожній, якщо обрано старт без даних або файл недоступний)
-     */
-    private static List<Clothes> loadData(Scanner scanner) {
-        int source = readSource(scanner);
-        switch (source) {
-            case 1:
-                return FileManager.load(TXT_FILE);
-            case 2:
-                return JsonManager.load(JSON_FILE);
-            default:
-                System.out.println("Старт з порожнім списком.");
-                return new ArrayList<>();
-        }
-    }
-
-    /**
-     * Зчитує вибір джерела даних, поки не буде введено коректне значення.
-     *
-     * @param scanner сканер для зчитування вводу
-     * @return 1 - TXT, 2 - JSON, 0 - порожній список
-     */
-    private static int readSource(Scanner scanner) {
-        while (true) {
-            System.out.println("\n--- Звідки зчитати дані? ---");
-            System.out.println("1 - Текстовий файл (" + TXT_FILE + ")");
-            System.out.println("2 - JSON-файл (" + JSON_FILE + ")");
-            System.out.println("0 - Почати з порожнього списку");
-            System.out.print("Ваш вибір: ");
-            if (!scanner.hasNextInt()) {
-                System.out.println("Помилка: введіть ціле число від 0 до 2.");
-                scanner.next();
-                continue;
-            }
-            int n = scanner.nextInt();
-            scanner.nextLine();
-            if (n >= 0 && n <= 2) {
-                return n;
-            }
-            System.out.println("Помилка: такого пункту не існує.");
-        }
-    }
-
     // ===================== СТВОРЕННЯ ОБ'ЄКТІВ =====================
 
     /**
-     * Дозволяє обрати тип об'єкта, ввести дані, створити об'єкт і додати його до списку.
-     * Введення 0 на виборі типу повертає до головного меню без створення об'єкта.
+     * Дозволяє обрати тип об'єкта, ввести дані та кількість і додати товар
+     * у магазин методом addNewClothes. Введення 0 на виборі типу повертає
+     * до головного меню без створення об'єкта.
      *
-     * @param scanner     сканер для зчитування вводу
-     * @param clothesList список, до якого додається новий об'єкт
+     * @param scanner сканер для зчитування вводу
+     * @param store   магазин, до якого додається товар
      */
-    private static void createItem(Scanner scanner, List<Clothes> clothesList) {
+    private static void createItem(Scanner scanner, Store store) {
         int type = readType(scanner);
         if (type == 0) {
             System.out.println("Повернення до головного меню.");
@@ -398,8 +269,11 @@ public class Main {
                 }
             }
 
-            clothesList.add(item);
-            System.out.println("Успішно створено та додано: " + item);
+            int quantity = readPositiveInt(scanner, "Введіть кількість (Quantity): ");
+
+            store.addNewClothes(item, quantity);
+            System.out.println("Успішно додано: " + item);
+            System.out.println("Кількість у магазині: " + store.getQuantity(item));
 
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка валідації даних: " + e.getMessage());
@@ -457,6 +331,30 @@ public class Main {
     }
 
     /**
+     * Зчитує додатне ціле число з клавіатури, поки не буде введено коректне значення.
+     *
+     * @param scanner сканер для зчитування вводу
+     * @param prompt  підказка для користувача
+     * @return введене число (більше за 0)
+     */
+    private static int readPositiveInt(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            if (!scanner.hasNextInt()) {
+                System.out.println("Помилка: введіть ціле число.");
+                scanner.next();
+                continue;
+            }
+            int value = scanner.nextInt();
+            scanner.nextLine();
+            if (value > 0) {
+                return value;
+            }
+            System.out.println("Помилка: кількість має бути більшою за 0.");
+        }
+    }
+
+    /**
      * Зчитує сезон з клавіатури за номером, поки не буде введено коректне значення.
      *
      * @param scanner сканер для зчитування вводу
@@ -487,21 +385,22 @@ public class Main {
     // ===================== ВИВЕДЕННЯ =====================
 
     /**
-     * Виводить список усіх створених об'єктів. Елементи обробляються через
+     * Виводить усі товари магазину з кількістю. Елементи обробляються через
      * посилання базового типу Clothes, а виклик toString() визначається реальним
      * типом об'єкта (поліморфізм).
      *
-     * @param clothesList список об'єктів
+     * @param store магазин
      */
-    private static void printAllClothes(List<Clothes> clothesList) {
-        System.out.println("\n--- Список всього одягу ---");
-        if (clothesList.isEmpty()) {
-            System.out.println("Список порожній.");
+    private static void printAllItems(Store store) {
+        System.out.println("\n--- " + store.getName() + ": усі товари ---");
+        if (store.getSize() == 0) {
+            System.out.println("Магазин порожній.");
             return;
         }
-        for (int i = 0; i < clothesList.size(); i++) {
-            Clothes item = clothesList.get(i);
-            System.out.println((i + 1) + ". [" + item.getClass().getSimpleName() + "] " + item.toString());
+        for (int i = 0; i < store.getSize(); i++) {
+            Clothes item = store.getItem(i);
+            System.out.println((i + 1) + ". [" + item.getClass().getSimpleName() + "] "
+                    + item.toString() + " | кількість: " + store.getQuantityAt(i));
         }
     }
 }
