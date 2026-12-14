@@ -46,11 +46,12 @@
     "printText": "Hotline Miami"
   },
   {
-    "type": "Clothes",
-    "name": "new clothes",
-    "size": "M",
-    "color": "Black",
-    "price": 200.0,
-    "season": "SUMMER"
+    "type": "Shirts",
+    "name": "Saske",
+    "size": "Uchihaa",
+    "color": "Nah",
+    "price": 20.0,
+    "season": "WINTER",
+    "collar": "I'd Win"
   }
 ]
