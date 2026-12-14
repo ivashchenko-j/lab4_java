@@ -1,74 +1,85 @@
 package org.example;
 
 import java.io.BufferedReader;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.charset.StandardCharsets;
 
 /**
- * Клас для зчитування та запису об'єктів ієрархії Clothes у текстовий файл.
- * Формат: один об'єкт на рядок, поля розділені символом ';',
- * перше поле - назва класу.
+ * Клас для зчитування та запису товарів магазину у текстовий файл.
+ * Формат: один товар на рядок, поля розділені символом ';',
+ * перше поле - назва класу, останнє - кількість товару.
  */
 public class FileManager {
     private static final String SEPARATOR = ";";
 
     /**
-     * Зчитує об'єкти з файлу. Некоректні рядки пропускаються з повідомленням.
-     * Якщо файл не існує, повертається порожній список.
+     * Зчитує товари з файлу та додає їх у магазин методом addNewClothes.
+     * Некоректні рядки пропускаються з повідомленням.
+     * Якщо файл не існує, магазин залишається порожнім.
      *
      * @param fileName ім'я файлу
-     * @return список створених об'єктів
+     * @param store    магазин, до якого додаються товари
      */
-    public static ArrayList<Clothes> load(String fileName) {
-        ArrayList<Clothes> list = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+    public static void load(String fileName, Store store) {
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new FileInputStream(fileName), StandardCharsets.UTF_8))) {
             String line;
             int lineNumber = 0;
+            int loaded = 0;
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
                 if (line.trim().isEmpty()) {
                     continue;
                 }
                 try {
-                    list.add(parseLine(line));
+                    int cut = line.lastIndexOf(SEPARATOR);
+                    if (cut < 0) {
+                        throw new IllegalArgumentException("рядок не містить кількості");
+                    }
+                    Clothes item = parseLine(line.substring(0, cut));
+                    int quantity = parseQuantity(line.substring(cut + 1));
+                    store.addNewClothes(item, quantity);
+                    loaded++;
                 } catch (IllegalArgumentException e) {
                     System.out.println("Рядок " + lineNumber + " пропущено: " + e.getMessage());
                 }
             }
-            System.out.println("З файлу " + fileName + " зчитано об'єктів: " + list.size());
+            System.out.println("З файлу " + fileName + " зчитано рядків: " + loaded
+                    + ", різних товарів у магазині: " + store.getSize());
         } catch (FileNotFoundException e) {
-            System.out.println("Файл " + fileName + " не знайдено. Починаємо з порожнього списку.");
+            System.out.println("Файл " + fileName + " не знайдено. Магазин порожній.");
         } catch (IOException e) {
             System.out.println("Помилка читання файлу: " + e.getMessage());
         }
-        return list;
     }
 
     /**
-     * Записує всі об'єкти списку у файл (попередній вміст файлу замінюється).
+     * Записує всі товари магазину у файл (попередній вміст файлу замінюється).
      *
-     * @param list     список об'єктів
+     * @param store    магазин
      * @param fileName ім'я файлу
      */
-    public static void save(List<Clothes> list, String fileName) {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(fileName))) {
-            for (int i = 0; i < list.size(); i++) {
-                writer.println(toLine(list.get(i)));
+    public static void save(Store store, String fileName) {
+        try (PrintWriter writer = new PrintWriter(
+                new OutputStreamWriter(new FileOutputStream(fileName), StandardCharsets.UTF_8))) {
+            for (int i = 0; i < store.getSize(); i++) {
+                writer.println(toLine(store.getItem(i)) + SEPARATOR + store.getQuantityAt(i));
             }
             System.out.println("Дані збережено у файл " + fileName
-                    + " (об'єктів: " + list.size() + ").");
+                    + " (різних товарів: " + store.getSize() + ").");
         } catch (IOException e) {
             System.out.println("Помилка запису у файл: " + e.getMessage());
         }
     }
 
     /**
-     * Перетворює об'єкт на рядок для запису у файл.
+     * Перетворює об'єкт на рядок для запису у файл (без кількості).
      *
      * @param c об'єкт ієрархії Clothes
      * @return рядок у форматі файлу
@@ -96,7 +107,7 @@ public class FileManager {
     }
 
     /**
-     * Створює об'єкт за рядком файлу.
+     * Створює об'єкт за рядком файлу (без кількості).
      *
      * @param line рядок файлу
      * @return створений об'єкт
@@ -109,7 +120,7 @@ public class FileManager {
         int expected = expectedFields(type);
         if (p.length != expected) {
             throw new IllegalArgumentException("очікувалось полів: " + expected
-                    + ", знайдено: " + p.length);
+                    + " (+ кількість), знайдено: " + p.length);
         }
 
         String name = p[1];
@@ -135,7 +146,7 @@ public class FileManager {
     }
 
     /**
-     * Повертає очікувану кількість полів у рядку для вказаного типу.
+     * Повертає очікувану кількість полів у рядку (без кількості) для вказаного типу.
      *
      * @param type назва класу
      * @return кількість полів
@@ -153,6 +164,21 @@ public class FileManager {
                 return 8;
             default:
                 throw new IllegalArgumentException("невідомий тип '" + type + "'");
+        }
+    }
+
+    /**
+     * Перетворює текст на кількість товару.
+     *
+     * @param text текст
+     * @return кількість
+     * @throws IllegalArgumentException якщо текст не є цілим числом
+     */
+    private static int parseQuantity(String text) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("кількість не є цілим числом: '" + text + "'");
         }
     }
 
