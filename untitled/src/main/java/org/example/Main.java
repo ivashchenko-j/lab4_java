@@ -7,6 +7,8 @@ import java.util.Scanner;
  * Головний клас програми з консольним меню для роботи з магазином одягу.
  * Товари (Clothes, Pants, Shirts, Jeans, TShirt) зберігаються в об'єкті Store.
  * Під час запуску дані зчитуються з input.txt, під час завершення записуються назад.
+ * Створені через меню товари додатково зберігаються в базі даних (JDBC).
+ * Шлях до конфігураційного файлу БД передається першим аргументом командного рядка.
  */
 public class Main {
     /** Ім'я файлу для зберігання даних. */
@@ -15,16 +17,22 @@ public class Main {
     /**
      * Точка входу в програму.
      *
-     * @param args аргументи командного рядка (не використовуються)
+     * @param args аргументи командного рядка: args[0] - шлях до конфігурації БД
      */
     public static void main(String[] args) {
-        System.out.println("=== Практична робота №11 ===");
-        System.out.println("Колекції, агрегація, класи-обгортки");
+        System.out.println("=== Практична робота №12 ===");
+        System.out.println("Збереження даних у базі даних (JDBC)");
         System.out.println("Предметна область: Одяг");
 
         Scanner scanner = new Scanner(System.in);
         Store store = new Store("Магазин одягу");
         FileManager.load(FILE_NAME, store);
+
+        String configPath = null;
+        if (args.length > 0) {
+            configPath = args[0];
+        }
+        DatabaseManager db = new DatabaseManager(configPath);
         int choice = 0;
 
         do {
@@ -49,12 +57,13 @@ public class Main {
                     searchMenu(scanner, store);
                     break;
                 case 2:
-                    createItem(scanner, store);
+                    createItem(scanner, store, db);
                     break;
                 case 3:
                     printAllItems(store);
                     break;
                 case 4:
+                    db.close();
                     FileManager.save(store, FILE_NAME);
                     System.out.println("Завершення роботи програми...");
                     break;
@@ -209,14 +218,15 @@ public class Main {
     // ===================== СТВОРЕННЯ ОБ'ЄКТІВ =====================
 
     /**
-     * Дозволяє обрати тип об'єкта, ввести дані та кількість і додати товар
-     * у магазин методом addNewClothes. Введення 0 на виборі типу повертає
-     * до головного меню без створення об'єкта.
+     * Дозволяє обрати тип об'єкта, ввести дані та кількість, додати товар
+     * у магазин методом addNewClothes і зберегти його в БД запитом INSERT.
+     * Введення 0 на виборі типу повертає до головного меню без створення об'єкта.
      *
      * @param scanner сканер для зчитування вводу
      * @param store   магазин, до якого додається товар
+     * @param db      менеджер бази даних
      */
-    private static void createItem(Scanner scanner, Store store) {
+    private static void createItem(Scanner scanner, Store store, DatabaseManager db) {
         int type = readType(scanner);
         if (type == 0) {
             System.out.println("Повернення до головного меню.");
@@ -274,6 +284,8 @@ public class Main {
             store.addNewClothes(item, quantity);
             System.out.println("Успішно додано: " + item);
             System.out.println("Кількість у магазині: " + store.getQuantity(item));
+
+            db.insertClothes(item, quantity);
 
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка валідації даних: " + e.getMessage());
